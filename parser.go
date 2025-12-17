@@ -362,6 +362,8 @@ func getType(node ast.Node, star bool) (paramType string) {
 		paramType = "interface{}"
 	case *ast.Ellipsis:
 		paramType = fmt.Sprintf("...%s", getType(t.Elt, true))
+	case *ast.IndexExpr: // for generics type receiver
+		paramType = getType(t.X, star)
 	}
 	return
 }

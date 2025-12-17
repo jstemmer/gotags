@@ -20,3 +20,6 @@ func function6(v ...interface{}) {
 
 func function7(s ...string) {
 }
+
+func function8[T any](input T) {
+}

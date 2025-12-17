@@ -41,3 +41,10 @@ func Dial2() (*Connection, *Struct2) {
 
 func Dial3() (a, b *Connection) {
 }
+
+type WithGenerics[T any] struct {
+	Field1 T
+}
+
+func (w *WithGenerics[T]) Do(input T) {
+}
