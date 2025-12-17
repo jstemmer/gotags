@@ -41,6 +41,7 @@ func (t TagSlice) Dump() {
 type F map[TagField]string
 
 var testCases = []struct {
+	label            string
 	filename         string
 	relative         bool
 	basepath         string
@@ -48,7 +49,7 @@ var testCases = []struct {
 	withExtraSymbols bool
 	tags             []Tag
 }{
-	{filename: "testdata/const.go", tags: []Tag{
+	{label: "const", filename: "testdata/const.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("Constant", 3, "c", F{"access": "public", "type": "string"}),
 		tag("OtherConst", 4, "c", F{"access": "public"}),
@@ -57,7 +58,7 @@ var testCases = []struct {
 		tag("C", 8, "c", F{"access": "public"}),
 		tag("D", 9, "c", F{"access": "public"}),
 	}},
-	{filename: "testdata/const.go", withExtraSymbols: true, tags: []Tag{
+	{label: "const with extra symbols", filename: "testdata/const.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("Constant", 3, "c", F{"access": "public", "type": "string"}),
 		tag("OtherConst", 4, "c", F{"access": "public"}),
@@ -72,7 +73,7 @@ var testCases = []struct {
 		tag("Test.C", 8, "c", F{"access": "public"}),
 		tag("Test.D", 9, "c", F{"access": "public"}),
 	}},
-	{filename: "testdata/func.go", tags: []Tag{
+	{label: "func", filename: "testdata/func.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("Function1", 3, "f", F{"access": "public", "signature": "()", "type": "string"}),
 		tag("function2", 6, "f", F{"access": "private", "signature": "(p1, p2 int, p3 *string)"}),
@@ -81,8 +82,9 @@ var testCases = []struct {
 		tag("function5", 15, "f", F{"access": "private", "signature": "()", "type": "string, string, error"}),
 		tag("function6", 18, "f", F{"access": "private", "signature": "(v ...interface{})"}),
 		tag("function7", 21, "f", F{"access": "private", "signature": "(s ...string)"}),
+		tag("function8", 24, "f", F{"access": "private", "signature": "(input T)"}),
 	}},
-	{filename: "testdata/func.go", withExtraSymbols: true, tags: []Tag{
+	{label: "func with extra symbols", filename: "testdata/func.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("Test.Function1", 3, "f", F{"access": "public", "signature": "()", "type": "string"}),
 		tag("Test.function2", 6, "f", F{"access": "private", "signature": "(p1, p2 int, p3 *string)"}),
@@ -98,27 +100,28 @@ var testCases = []struct {
 		tag("function5", 15, "f", F{"access": "private", "signature": "()", "type": "string, string, error"}),
 		tag("function6", 18, "f", F{"access": "private", "signature": "(v ...interface{})"}),
 		tag("function7", 21, "f", F{"access": "private", "signature": "(s ...string)"}),
+		tag("function8", 24, "f", F{"access": "private", "signature": "(input T)"}),
 	}},
-	{filename: "testdata/import.go", tags: []Tag{
+	{label: "import", filename: "testdata/import.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("fmt", 3, "i", F{}),
 		tag("go/ast", 6, "i", F{}),
 		tag("go/parser", 7, "i", F{}),
 	}},
-	{filename: "testdata/import.go", withExtraSymbols: true, tags: []Tag{
+	{label: "import with extra symbols", filename: "testdata/import.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("fmt", 3, "i", F{}),
 		tag("go/ast", 6, "i", F{}),
 		tag("go/parser", 7, "i", F{}),
 	}},
-	{filename: "testdata/interface.go", tags: []Tag{
+	{label: "interface", filename: "testdata/interface.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("InterfaceMethod", 4, "m", F{"access": "public", "signature": "(int)", "ntype": "Interface", "type": "string"}),
 		tag("OtherMethod", 5, "m", F{"access": "public", "signature": "()", "ntype": "Interface"}),
 		tag("io.Reader", 6, "e", F{"access": "public", "ntype": "Interface"}),
 		tag("Interface", 3, "n", F{"access": "public", "type": "interface"}),
 	}},
-	{filename: "testdata/interface.go", withExtraSymbols: true, tags: []Tag{
+	{label: "interface with extra symbols", filename: "testdata/interface.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("InterfaceMethod", 4, "m", F{"access": "public", "signature": "(int)", "ntype": "Interface", "type": "string"}),
 		tag("OtherMethod", 5, "m", F{"access": "public", "signature": "()", "ntype": "Interface"}),
@@ -126,7 +129,7 @@ var testCases = []struct {
 		tag("Interface", 3, "n", F{"access": "public", "type": "interface"}),
 		tag("Test.Interface", 3, "n", F{"access": "public", "type": "interface"}),
 	}},
-	{filename: "testdata/struct.go", tags: []Tag{
+	{label: "struct", filename: "testdata/struct.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("Field1", 4, "w", F{"access": "public", "ctype": "Struct", "type": "int"}),
 		tag("Field2", 4, "w", F{"access": "public", "ctype": "Struct", "type": "int"}),
@@ -147,7 +150,7 @@ var testCases = []struct {
 		tag("Dial2", 39, "f", F{"access": "public", "ctype": "Connection", "signature": "()", "type": "*Connection, *Struct2"}),
 		tag("Dial3", 42, "f", F{"access": "public", "signature": "()", "type": "*Connection, *Connection"}),
 	}},
-	{filename: "testdata/struct.go", withExtraSymbols: true, tags: []Tag{
+	{label: "struct with extra symbols", filename: "testdata/struct.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("Field1", 4, "w", F{"access": "public", "ctype": "Struct", "type": "int"}),
 		tag("Field2", 4, "w", F{"access": "public", "ctype": "Struct", "type": "int"}),
@@ -184,7 +187,7 @@ var testCases = []struct {
 		tag("Dial3", 42, "f", F{"access": "public", "signature": "()", "type": "*Connection, *Connection"}),
 		tag("Test.Dial3", 42, "f", F{"access": "public", "signature": "()", "type": "*Connection, *Connection"}),
 	}},
-	{filename: "testdata/type.go", tags: []Tag{
+	{label: "type", filename: "testdata/type.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("testType", 3, "t", F{"access": "private", "type": "int"}),
 		tag("testArrayType", 4, "t", F{"access": "private", "type": "[4]int"}),
@@ -195,7 +198,7 @@ var testCases = []struct {
 		tag("testMapType", 9, "t", F{"access": "private", "type": "map[string]bool"}),
 		tag("testChanType", 10, "t", F{"access": "private", "type": "chan bool"}),
 	}},
-	{filename: "testdata/type.go", withExtraSymbols: true, tags: []Tag{
+	{label: "type with extra symbols", filename: "testdata/type.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("testType", 3, "t", F{"access": "private", "type": "int"}),
 		tag("testArrayType", 4, "t", F{"access": "private", "type": "[4]int"}),
@@ -214,7 +217,7 @@ var testCases = []struct {
 		tag("Test.testMapType", 9, "t", F{"access": "private", "type": "map[string]bool"}),
 		tag("Test.testChanType", 10, "t", F{"access": "private", "type": "chan bool"}),
 	}},
-	{filename: "testdata/var.go", tags: []Tag{
+	{label: "var", filename: "testdata/var.go", tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("variable1", 3, "v", F{"access": "private", "type": "int"}),
 		tag("variable2", 4, "v", F{"access": "private", "type": "string"}),
@@ -223,7 +226,7 @@ var testCases = []struct {
 		tag("C", 8, "v", F{"access": "public"}),
 		tag("D", 9, "v", F{"access": "public"}),
 	}},
-	{filename: "testdata/var.go", withExtraSymbols: true, tags: []Tag{
+	{label: "var with extra symbols", filename: "testdata/var.go", withExtraSymbols: true, tags: []Tag{
 		tag("Test", 1, "p", F{}),
 		tag("variable1", 3, "v", F{"access": "private", "type": "int"}),
 		tag("variable2", 4, "v", F{"access": "private", "type": "string"}),
@@ -238,18 +241,18 @@ var testCases = []struct {
 		tag("Test.C", 8, "v", F{"access": "public"}),
 		tag("Test.D", 9, "v", F{"access": "public"}),
 	}},
-	{filename: "testdata/simple.go", relative: true, basepath: "dir", tags: []Tag{
+	{label: "simple", filename: "testdata/simple.go", relative: true, basepath: "dir", tags: []Tag{
 		{Name: "main", File: "../testdata/simple.go", Address: "1", Type: "p", Fields: F{"line": "1"}},
 	}},
-	{filename: "testdata/simple.go", withExtraSymbols: true, relative: true, basepath: "dir", tags: []Tag{
+	{label: "simple with extra symbols", filename: "testdata/simple.go", withExtraSymbols: true, relative: true, basepath: "dir", tags: []Tag{
 		{Name: "main", File: "../testdata/simple.go", Address: "1", Type: "p", Fields: F{"line": "1"}},
 	}},
-	{filename: "testdata/range.go", minversion: 4, tags: []Tag{
+	{label: "range", filename: "testdata/range.go", minversion: 4, tags: []Tag{
 		tag("main", 1, "p", F{}),
 		tag("fmt", 3, "i", F{}),
 		tag("main", 5, "f", F{"access": "private", "signature": "()"}),
 	}},
-	{filename: "testdata/range.go", withExtraSymbols: true, minversion: 4, tags: []Tag{
+	{label: "range with extra symbols", filename: "testdata/range.go", withExtraSymbols: true, minversion: 4, tags: []Tag{
 		tag("main", 1, "p", F{}),
 		tag("fmt", 3, "i", F{}),
 		tag("main", 5, "f", F{"access": "private", "signature": "()"}),
@@ -259,44 +262,48 @@ var testCases = []struct {
 
 func TestParse(t *testing.T) {
 	for _, testCase := range testCases {
-		if testCase.minversion > 0 && extractVersionCode(runtime.Version()) < testCase.minversion {
-			t.Skipf("[%s] skipping test. Version is %s, but test requires at least go1.%d", testCase.filename, runtime.Version(), testCase.minversion)
-			continue
-		}
-
-		basepath, err := filepath.Abs(testCase.basepath)
-		if err != nil {
-			t.Errorf("[%s] could not determine base path: %s\n", testCase.filename, err)
-			continue
-		}
-
-		var extra FieldSet
-		if testCase.withExtraSymbols {
-			extra = FieldSet{ExtraTags: true}
-		}
-
-		tags, err := Parse(testCase.filename, testCase.relative, basepath, extra)
-		if err != nil {
-			t.Errorf("[%s] Parse error: %s", testCase.filename, err)
-			continue
-		}
-
-		sort.Sort(TagSlice(tags))
-		sort.Sort(TagSlice(testCase.tags))
-
-		if len(tags) != len(testCase.tags) {
-			t.Errorf("[%s] len(tags) == %d, want %d", testCase.filename, len(tags), len(testCase.tags))
-			continue
-		}
-
-		for i, tag := range testCase.tags {
-			if len(tag.File) == 0 {
-				tag.File = testCase.filename
+		t.Run(testCase.label, func(t *testing.T) {
+			if testCase.minversion > 0 && extractVersionCode(runtime.Version()) < testCase.minversion {
+				t.Skipf("[%s] skipping test. Version is %s, but test requires at least go1.%d", testCase.filename, runtime.Version(), testCase.minversion)
 			}
-			if tags[i].String() != tag.String() {
-				t.Errorf("[%s] tag(%d)\n  is:%s\nwant:%s", testCase.filename, i, tags[i].String(), tag.String())
+
+			basepath, err := filepath.Abs(testCase.basepath)
+			if err != nil {
+				t.Fatalf("[%s] could not determine base path: %s\n", testCase.filename, err)
 			}
-		}
+
+			var extra FieldSet
+			if testCase.withExtraSymbols {
+				extra = FieldSet{ExtraTags: true}
+			}
+
+			tags, err := Parse(testCase.filename, testCase.relative, basepath, extra)
+			if err != nil {
+				t.Fatalf("[%s] Parse error: %s", testCase.filename, err)
+			}
+
+			sort.Sort(TagSlice(tags))
+			sort.Sort(TagSlice(testCase.tags))
+
+			if len(tags) != len(testCase.tags) {
+				t.Fatalf(
+					"[%s] len(tags) == %d, want %d",
+					testCase.filename,
+					len(tags),
+					len(testCase.tags),
+				)
+			}
+
+			for i, tag := range testCase.tags {
+				if len(tag.File) == 0 {
+					tag.File = testCase.filename
+				}
+				if tags[i].String() != tag.String() {
+					t.Fatalf("[%s] tag(%d)\n  is:%s\nwant:%s", testCase.filename, i, tags[i].String(), tag.String())
+				}
+
+			}
+		})
 	}
 }
 
